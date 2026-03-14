@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👴👵 Для самых родных</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5e6d3;
+            font-family: 'Georgia', serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* ОСНОВНАЯ КАРТОЧКА - как старый альбом */
+        .family-album {
+            background: #fff5e6;
+            border-radius: 40px 40px 40px 20px;
+            padding: 32px 24px;
+            box-shadow: 20px 20px 40px rgba(0,0,0,0.1), 0 0 0 2px #d4b48c inset;
+            border: 8px solid #c3a078;
+            position: relative;
+        }
+
+        .family-album::before {
+            content: '📸';
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            font-size: 2rem;
+            background: #f5e6d3;
+            padding: 0 10px;
+            transform: rotate(-10deg);
+        }
+
+        .family-album::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #d4b48c;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        /* СТРАНИЦЫ */
+        .page {
+            display: none;
+            min-height: 500px;
+        }
+
+        .page.active {
+            display: block;
+            animation: flipPage 0.6s ease;
+        }
+
+        @keyframes flipPage {
+            from { opacity: 0; transform: rotateY(10deg) translateX(20px); }
+            to { opacity: 1; transform: rotateY(0) translateX(0); }
+        }
+
+        /* ======== СТРАНИЦА 1: РОДОСЛОВНАЯ ======== */
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tree-root {
+            font-size: 4rem;
+            margin: 20px;
+            filter: drop-shadow(0 5px 10px #c3a078);
+        }
+
+        .tree-branch {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 10px 0;
+        }
+
+        .tree-leaf {
+            background: #e8d5b5;
+            border-radius: 60px 60px 30px 30px;
+            padding: 15px 25px;
+            text-align: center;
+            border: 2px solid #b59b7a;
+            box-shadow: 5px 5px 0 #a58b6a;
+        }
+
+        .tree-name {
+            font-size: 1.3rem;
+            color: #5a4a3a;
+            font-weight: 700;
+        }
+
+        .tree-years {
+            color: #8b7355;
+            font-size: 0.9rem;
+        }
+
+        /* ======== СТРАНИЦА 2: ИСТОРИИ ======== */
+        .story-card {
+            background: #e8d5b5;
+            border-radius: 60px 60px 30px 30px;
+            padding: 35px 25px;
+            border: 3px solid #b59b7a;
+            box-shadow: 0 10px 0 #9b8463;
+        }
+
+        .story-text {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #4a3f33;
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .story-author {
+            text-align: right;
+            color: #7a654b;
+            font-size: 1.2rem;
+        }
+
+        /* ======== СТРАНИЦА 3: РЕЦЕПТЫ ======== */
+        .recipe {
+            background: #f0e0c5;
+            border-radius: 40px;
+            padding: 25px;
+        }
+
+        .recipe-title {
+            font-size: 2rem;
+            color: #b36b3c;
+            text-align: center;
+            border-bottom: 2px dashed #b59b7a;
+            padding-bottom: 15px;
+        }
+
+        .recipe-ingredients {
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff1d6;
+            border-radius: 30px;
+        }
+
+        .recipe-step {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            color: #5a4a3a;
+        }
+
+        .recipe-note {
+            background: #ffecd9;
+            border-radius: 30px;
+            padding: 15px;
+            font-style: italic;
+            border-left: 5px solid #b36b3c;
+        }
+
+        /* ======== СТРАНИЦА 4: МУДРОСТЬ ======== */
+        .wisdom-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .wisdom-card {
+            background: #e8d5b5;
+            border-radius: 30px;
+            padding: 25px 15px;
+            text-align: center;
+            border: 2px solid #b59b7a;
+        }
+
+        .wisdom-quote {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .wisdom-text {
+            color: #5a4a3a;
+            font-size: 1rem;
+        }
+
+        /* ======== СТРАНИЦА 5: ФОТОГРАФИИ ======== */
+        .old-photos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .old-photo {
+            background: #d2b48c;
+            border-radius: 20px 20px 30px 30px;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 3px solid #8b7355;
+            filter: sepia(0.5);
+            transition: 0.3s;
+        }
+
+        .old-photo:hover {
+            filter: sepia(0);
+            transform: scale(1.05);
+        }
+
+        /* ======== СТРАНИЦА 6: ПИСЬМО В ПРОШЛОЕ ======== */
+        .old-letter {
+            background: #fff1d6;
+            border-radius: 40px 40px 20px 20px;
+            padding: 40px 25px;
+            border: 2px solid #b59b7a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .letter-date {
+            color: #8b7355;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .letter-body {
+            line-height: 2;
+            color: #4a3f33;
+            white-space: pre-line;
+        }
+
+        /* ======== СТРАНИЦА 7: КАЛЕНДАРЬ СОБЫТИЙ ======== */
+        .events {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .event-item {
+            padding-left: 40px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .event-year {
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #b59b7a;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .event-desc {
+            background: #e8d5b5;
+            padding: 20px;
+            border-radius: 30px;
+            color: #4a3f33;
+        }
+
+        /* ======== СТРАНИЦА 8: ПЕСНИ ======== */
+        .song-list {
+            background: #f0e0c5;
+            border-radius: 40px;
+            padding: 25px;
+        }
+
+        .song-item {
+            padding: 15px;
+            border-bottom: 1px solid #b59b7a;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .song-year {
+            color: #b36b3c;
+            font-weight: 700;
+        }
+
+        /* ======== СТРАНИЦА 9: СОВЕТЫ ======== */
+        .advice-box {
+            background: #e8d5b5;
+            border-radius: 40px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .advice-text {
+            font-size: 1.4rem;
+            color: #4a3f33;
+            margin: 25px 0;
+            line-height: 1.8;
+        }
+
+        /* ======== СТРАНИЦА 10: БЛАГОДАРНОСТЬ ======== */
+        .thanks {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .thanks-emoji {
+            font-size: 5rem;
+            margin: 20px;
+        }
+
+        .thanks-text {
+            font-size: 1.5rem;
+            color: #b36b3c;
+            line-height: 2;
+        }
+
+        /* ОБЩИЕ ЭЛЕМЕНТЫ */
+        .page-title {
+            font-size: 2rem;
+            color: #8b6b4a;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-shadow: 2px 2px 0 #d2b48c;
+        }
+
+        .button {
+            background: #d2b48c;
+            border: 3px solid #8b7355;
+            border-radius: 60px;
+            padding: 18px;
+            color: white;
+            font-size: 1.2rem;
+            width: 100%;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .button:hover {
+            background: #b59b7a;
+            transform: translateY(-2px);
+        }
+
+        .nav-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d2b48c;
+            cursor: pointer;
+            border: 2px solid #8b7355;
+        }
+
+        .nav-dot.active {
+            background: #b36b3c;
+            transform: scale(1.2);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #a58b6f;
+            margin-top: 20px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="family-album">
+            <!-- СТРАНИЦА 1: РОДОСЛОВНАЯ -->
+            <div class="page active" id="page1">
+                <div class="page-title">🌳 наша семья</div>
+                <div class="tree">
+                    <div class="tree-root">👴👵</div>
+                    <div class="tree-branch">
+                        <div class="tree-leaf">
+                            <div class="tree-name">дедушка</div>
+                            <div class="tree-years">1948</div>
+                        </div>
+                        <div class="tree-leaf">
+                            <div class="tree-name">бабушка</div>
+                            <div class="tree-years">1952</div>
+                        </div>
+                    </div>
+                    <div class="tree-branch">
+                        <div class="tree-leaf">
+                            <div class="tree-name">мама</div>
+                            <div class="tree-years">1975</div>
+                        </div>
+                        <div class="tree-leaf">
+                            <div class="tree-name">папа</div>
+                            <div class="tree-years">1973</div>
+                        </div>
+                    </div>
+                    <div class="tree-branch">
+                        <div class="tree-leaf">
+                            <div class="tree-name">я</div>
+                            <div class="tree-years">2000</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(1)">перелистнуть →</button>
+            </div>
+
+            <!-- СТРАНИЦА 2: ИСТОРИИ -->
+            <div class="page" id="page2">
+                <div class="page-title">📖 истории</div>
+                <div class="story-card">
+                    <div class="story-text">
+                        "Когда мы познакомились, я шла с работы, а он играл в футбол во дворе. Мяч прилетел прямо к моим ногам..."
+                    </div>
+                    <div class="story-author">— бабушка</div>
+                </div>
+                <div class="story-card" style="margin-top: 20px;">
+                    <div class="story-text">
+                        "Я 20 лет проработал на заводе. Помню, как получил первую премию и купил маме цветы..."
+                    </div>
+                    <div class="story-author">— дедушка</div>
+                </div>
+                <button class="button" onclick="nextPage(2)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 3: РЕЦЕПТЫ -->
+            <div class="page" id="page3">
+                <div class="page-title">🍲 любимые рецепты</div>
+                <div class="recipe">
+                    <div class="recipe-title">бабушкины пирожки</div>
+                    <div class="recipe-ingredients">
+                        🥚 мука, яйца, молоко, дрожжи, соль, сахар, масло
+                    </div>
+                    <div class="recipe-step">
+                        <span>1️⃣</span> замесить тесто
+                    </div>
+                    <div class="recipe-step">
+                        <span>2️⃣</span> дать подойти 2 часа
+                    </div>
+                    <div class="recipe-step">
+                        <span>3️⃣</span> жарить с любовью
+                    </div>
+                    <div class="recipe-note">
+                        💡 секрет: добавлять щепотку счастья
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(3)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 4: МУДРОСТЬ -->
+            <div class="page" id="page4">
+                <div class="page-title">🦉 житейская мудрость</div>
+                <div class="wisdom-grid">
+                    <div class="wisdom-card">
+                        <div class="wisdom-quote">💭</div>
+                        <div class="wisdom-text">утро вечера мудренее</div>
+                    </div>
+                    <div class="wisdom-card">
+                        <div class="wisdom-quote">🤝</div>
+                        <div class="wisdom-text">людей не судят, людей понимают</div>
+                    </div>
+                    <div class="wisdom-card">
+                        <div class="wisdom-quote">❤️</div>
+                        <div class="wisdom-text">где любовь, там и совет</div>
+                    </div>
+                    <div class="wisdom-card">
+                        <div class="wisdom-quote">🏠</div>
+                        <div class="wisdom-text">в гостях хорошо, а дома лучше</div>
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(4)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 5: СТАРЫЕ ФОТО -->
+            <div class="page" id="page5">
+                <div class="page-title">📸 1970-е</div>
+                <div class="old-photos">
+                    <div class="old-photo">👰</div>
+                    <div class="old-photo">🤵</div>
+                    <div class="old-photo">👶</div>
+                    <div class="old-photo">🏡</div>
+                    <div class="old-photo">🌅</div>
+                    <div class="old-photo">🎉</div>
+                </div>
+                <button class="button" onclick="nextPage(5)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 6: ПИСЬМО -->
+            <div class="page" id="page6">
+                <div class="page-title">✉️ письмо в прошлое</div>
+                <div class="old-letter">
+                    <div class="letter-date">1975 год</div>
+                    <div class="letter-body">
+                        Дорогие мы тогда,<br><br>
+                        не бойтесь ничего. Всё будет хорошо. 
+                        Вы вырастите детей, увидите внуков и будете счастливы.<br><br>
+                        С любовью, из будущего
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(6)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 7: ВАЖНЫЕ ДАТЫ -->
+            <div class="page" id="page7">
+                <div class="page-title">📅 важные даты</div>
+                <div class="events">
+                    <div class="event-item">
+                        <span class="event-year">1972</span>
+                        <div class="event-desc">познакомились</div>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-year">1974</span>
+                        <div class="event-desc">свадьба</div>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-year">1975</span>
+                        <div class="event-desc">родилась мама</div>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-year">2000</span>
+                        <div class="event-desc">родился я</div>
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(7)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 8: ЛЮБИМЫЕ ПЕСНИ -->
+            <div class="page" id="page8">
+                <div class="page-title">🎵 их любимые песни</div>
+                <div class="song-list">
+                    <div class="song-item">
+                        <span class="song-year">1960</span>
+                        "Подмосковные вечера"
+                    </div>
+                    <div class="song-item">
+                        <span class="song-year">1970</span>
+                        "Синий платочек"
+                    </div>
+                    <div class="song-item">
+                        <span class="song-year">1980</span>
+                        "Как молоды мы были"
+                    </div>
+                    <div class="song-item">
+                        <span class="song-year">1990</span>
+                        "Дорогие мои старики"
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(8)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 9: СОВЕТЫ МОЛОДЫМ -->
+            <div class="page" id="page9">
+                <div class="page-title">💝 внукам</div>
+                <div class="advice-box">
+                    <div class="advice-text">
+                        "Цените каждый день. Время летит быстро, но память остаётся навсегда."
+                    </div>
+                    <div class="advice-text">
+                        "Любите друг друга. Ничего важнее нет."
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(9)">→</button>
+            </div>
+
+            <!-- СТРАНИЦА 10: БЛАГОДАРНОСТЬ -->
+            <div class="page" id="page10">
+                <div class="thanks">
+                    <div class="thanks-emoji">👴👵</div>
+                    <div class="thanks-text">
+                        спасибо за всё
+                    </div>
+                    <div class="thanks-text" style="font-size: 1rem; margin-top: 30px;">
+                        вы — наша история<br>вы — наша любовь<br>вы — наша семья
+                    </div>
+                </div>
+                <button class="button" onclick="nextPage(10)">◀️ сначала</button>
+            </div>
+
+            <!-- НАВИГАЦИЯ -->
+            <div class="nav-dots">
+                <span class="nav-dot active" onclick="goToPage(1)"></span>
+                <span class="nav-dot" onclick="goToPage(2)"></span>
+                <span class="nav-dot" onclick="goToPage(3)"></span>
+                <span class="nav-dot" onclick="goToPage(4)"></span>
+                <span class="nav-dot" onclick="goToPage(5)"></span>
+                <span class="nav-dot" onclick="goToPage(6)"></span>
+                <span class="nav-dot" onclick="goToPage(7)"></span>
+                <span class="nav-dot" onclick="goToPage(8)"></span>
+                <span class="nav-dot" onclick="goToPage(9)"></span>
+                <span class="nav-dot" onclick="goToPage(10)"></span>
+            </div>
+
+            <div class="footer-note">
+                листай страницы памяти
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+
+        function nextPage(fromPage) {
+            if (fromPage < 10) {
+                goToPage(fromPage + 1);
+            } else {
+                goToPage(1);
+            }
+        }
+
+        function goToPage(pageNum) {
+            // скрываем все страницы
+            for (let i = 1; i <= 10; i++) {
+                document.getElementById(`page${i}`).classList.remove('active');
+            }
+            
+            // показываем нужную
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            
+            // обновляем точки
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                if (index + 1 === pageNum) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+
+            currentPage = pageNum;
+        }
+
+        // можно добавить тихую фоновую музыку
+        let music = new Audio();
+        music.loop = true;
+        music.volume = 0.1;
+        
+        // кнопка музыки (опционально)
+        let musicBtn = document.createElement('div');
+        musicBtn.innerHTML = '🎶';
+        musicBtn.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: #e8d5b5;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 1000;
+            border: 2px solid #8b7355;
+            opacity: 0.7;
+        `;
+        document.body.appendChild(musicBtn);
+        
+        let musicPlaying = false;
+        musicBtn.onclick = () => {
+            if (musicPlaying) {
+                music.pause();
+                musicBtn.style.opacity = '0.7';
+            } else {
+                music.play().catch(() => {});
+                musicBtn.style.opacity = '1';
+            }
+            musicPlaying = !musicPlaying;
+        };
+
+        // старт
+        goToPage(1);
+    </script>
+</body>
+</html>
